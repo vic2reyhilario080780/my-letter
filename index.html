@@ -142,7 +142,7 @@ body{min-height:100vh;min-height:100dvh;overflow:hidden;background:radial-gradie
 </main>
 
 <canvas id="front" aria-hidden="true"></canvas>
-<button class="sound" aria-label="Tugtog">🔇</button>
+<button class="sound" aria-label="I-play ang tugtog" title="Tap to play or mute music">🔇</button>
 
 <div class="stage greeting-stage">
 <article class="card">
@@ -261,18 +261,36 @@ function start() {
     d.delayTime.value = .21; back.gain.value = .25;
     out.connect(d); d.connect(back); back.connect(d); back.connect(audio.destination);
   }
+  // Resume directly inside the user's tap, including iOS/Messenger.
   audio.resume().then(() => {
-    if (playing) return;
-    playing = true; button.textContent = '🔊';
-    next = audio.currentTime + .05; schedule(); timer = setInterval(schedule, 250);
+    if (muted || audio.state !== 'running') return;
+    if (!playing) {
+      clearInterval(timer);
+      playing = true;
+      next = audio.currentTime + .05;
+      schedule();
+      timer = setInterval(() => {
+        if (audio.state === 'running') {
+          if (next < audio.currentTime) next = audio.currentTime + .05;
+          schedule();
+        }
+      }, 250);
+    }
+    button.textContent = '🔊';
+    button.setAttribute('aria-label', 'I-mute ang tugtog');
+  }).catch(() => {
+    playing = false;
+    clearInterval(timer);
+    button.textContent = '🔇';
+    button.setAttribute('aria-label', 'I-play ang tugtog');
   });
 }
-function stop() { playing = false; button.textContent = '🔇'; clearInterval(timer); audio.suspend(); }
+function stop() { playing = false; button.textContent = '🔇'; button.setAttribute('aria-label', 'I-play ang tugtog'); clearInterval(timer); if (audio) audio.suspend().catch(() => {}); }
 
 let muted = false;
 document.querySelector('.envelope').onclick = () => { document.body.classList.add('open'); if (!muted) start(); };
-button.onclick = () => { if (playing) { muted = true; stop(); } else { muted = false; start(); } };
-start();   // gagana agad kung papayagan ng browser; kung hindi, sa unang tap
+button.onclick = () => { if (playing && audio && audio.state === 'running') { muted = true; stop(); } else { muted = false; start(); } };
+// Do not create or resume the audio context before a user gesture.
 document.querySelector('.close').onclick = () => { document.body.classList.remove('open', 'go', 'opening'); document.querySelector('.envelope').focus(); };
 </script>
 </body>

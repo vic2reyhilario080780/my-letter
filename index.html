@@ -7,10 +7,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Great+Vibes&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+<link rel="canonical" href="https://vic2reyhilario080780.github.io/my-letter/">
+<meta property="og:url" content="https://vic2reyhilario080780.github.io/my-letter/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Happy New Year 2027! 🎆 Mula sa aming mag-asawa">
 <meta property="og:description" content="May liham kami para sa'yo. Tap to open.">
 <meta property="og:image" content="https://vic2reyhilario080780.github.io/my-letter/preview-2027.jpg">
+<meta property="og:image:secure_url" content="https://vic2reyhilario080780.github.io/my-letter/preview-2027.jpg">
+<meta property="og:image:alt" content="Happy New Year 2027 — mula sa aming mag-asawa">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://vic2reyhilario080780.github.io/my-letter/preview-2027.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -84,6 +90,33 @@ body{min-height:100vh;min-height:100dvh;overflow:hidden;background:radial-gradie
 .intro{z-index:4}
 .intro h1{filter:drop-shadow(0 0 8px #000) drop-shadow(0 0 3px #000)}
 .open .lid{transform:rotateY(-165deg);opacity:0;transition:transform 1.4s 2.2s cubic-bezier(.45,.05,.3,1),opacity .4s 3.2s}
+
+/* Keep the envelope independent of the responsive greeting-card cover. */
+.stage.greeting-stage{right:auto;bottom:auto;display:block;height:auto;pointer-events:none;width:min(820px,92vw)}
+.open .stage.greeting-stage{pointer-events:auto}
+.greeting-stage .card{flex-direction:row;max-height:90dvh}
+.greeting-stage .photo img{max-height:min(440px,74dvh);object-fit:contain}
+.greeting-stage .lid{transform-origin:left center;transform:rotateY(0deg)}
+.open .greeting-stage .lid{transform:rotateY(-165deg)}
+@media (orientation:portrait){
+  .stage.greeting-stage{width:min(430px,90vw)}
+  .greeting-stage .card{flex-direction:column}
+  .greeting-stage .photo{flex:none;padding:16px}
+  .greeting-stage .photo img{max-height:min(240px,32dvh)}
+  .greeting-stage .text{flex:none;padding:22px 20px 26px}
+  .greeting-stage .text p{font-size:17px}
+  .greeting-stage .lid{transform-origin:top center;transform:rotateX(0deg)}
+  .open .greeting-stage .lid{transform:rotateX(165deg)}
+}
+@media (orientation:landscape) and (max-height:500px){
+  .greeting-stage .photo{padding:12px}
+  .greeting-stage .text{padding:16px 24px}
+  .greeting-stage .text h2{font-size:36px}
+  .greeting-stage .text p{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){
+  .open .stage.greeting-stage,.open .greeting-stage .lid{transition:none}
+}
 </style>
 </head>
 <body>
@@ -108,26 +141,10 @@ body{min-height:100vh;min-height:100dvh;overflow:hidden;background:radial-gradie
   <div class="hint">TAP TO OPEN</div>
 </main>
 
-<div class="stage" aria-hidden="true"><div class="envelope">
-    <div class="back"></div>
-    <div class="letter">2027</div>
-    <div class="front"><svg viewBox="0 0 350 240" preserveAspectRatio="none">
-      <path d="M0 0L175 145L0 240Z" fill="#17224a"/><path d="M350 0L175 145L350 240Z" fill="#17224a"/>
-      <path d="M0 240L175 112L350 240Z" fill="#1d2b5c" stroke="#d4af37" stroke-width="1.5"/>
-      <rect x="7" y="7" width="336" height="226" rx="8" fill="none" stroke="#d4af37" stroke-dasharray="1 5" stroke-linecap="round" stroke-width="2"/>
-    </svg></div>
-    
-    <div class="flap"><svg viewBox="0 0 350 149" preserveAspectRatio="none">
-      <path d="M2 0H348L188 143Q175 153 162 143Z" fill="#223269" stroke="#d4af37" stroke-width="2"/>
-      <path d="M22 7H328L175 135Z" fill="none" stroke="#d4af3780"/>
-    </svg></div>
-    <div class="seal">2027</div>
-  </div>
-  </div>
 <canvas id="front" aria-hidden="true"></canvas>
 <button class="sound" aria-label="Tugtog">🔇</button>
 
-<div class="stage">
+<div class="stage greeting-stage">
 <article class="card">
   <button class="close" aria-label="Isara">✕</button>
   <div class="photo"><img src="my-photo.jpg" alt="Larawan naming mag-asawa"></div>
@@ -256,7 +273,7 @@ let muted = false;
 document.querySelector('.envelope').onclick = () => { document.body.classList.add('open'); if (!muted) start(); };
 button.onclick = () => { if (playing) { muted = true; stop(); } else { muted = false; start(); } };
 start();   // gagana agad kung papayagan ng browser; kung hindi, sa unang tap
-document.querySelector('.close').onclick = () => { steps.forEach(clearTimeout); body.classList.remove('open', 'go', 'opening'); };
+document.querySelector('.close').onclick = () => { document.body.classList.remove('open', 'go', 'opening'); document.querySelector('.envelope').focus(); };
 </script>
 </body>
 </html>
